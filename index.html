@@ -42,6 +42,23 @@
   --paper-grad:linear-gradient(155deg,#FFFFFF 0%,#F8F4F0 40%,#FFFFFF 62%,#F3EDE8 100%);
   --shadow-note:0 18px 34px -20px rgba(70,30,40,.35),0 1px 0 rgba(70,30,40,.08);
   --eglise-bg:#6E1A28; --eglise-fg:#F5EFE9; color-scheme:light}
+:root[data-theme="bordeaux"],:root[data-theme="moka"]{
+  color-scheme:dark; --paper:#F3EEE8; --paper-line:#E2D6CE;
+  --paper-grad:linear-gradient(155deg,#FCFAF7 0%,#EFE8E0 38%,#F8F4EF 58%,#E8DFD6 100%);
+  --shadow-note:0 22px 40px -22px rgba(0,0,0,.85),0 2px 0 rgba(0,0,0,.3);
+  --eglise-bg:#F5EFE9; --eglise-fg:#6E1A28}
+:root[data-theme="bordeaux"]{
+  --bg:#2A0B12; --surface:#3A111B; --raised:#52192A; --cream:#F7EDEA; --muted:#D1B0B3; --line:#5E2434;
+  --rose:#F2BDCB; --gold:#F2A7C3; --gold-soft:#EBC9CF; --panel:rgba(58,17,27,.74); --now:rgba(242,167,195,.15);
+  --app-bg:radial-gradient(820px 520px at 80% -6%,rgba(242,167,195,.16),transparent 62%),radial-gradient(900px 700px at 30% 30%,rgba(150,40,60,.55),transparent 70%),var(--bg)}
+:root[data-theme="moka"]{
+  --bg:#1E140F; --surface:#2B1D16; --raised:#3D2A20; --cream:#F5EBE3; --muted:#C9B3A3; --line:#4A3428;
+  --rose:#E3C0A4; --gold:#EAB68E; --gold-soft:#E9D3C2; --bordeaux:#6B4A3A; --panel:rgba(43,29,22,.74); --now:rgba(234,182,142,.13);
+  --app-bg:radial-gradient(820px 520px at 80% -6%,rgba(234,182,142,.14),transparent 62%),radial-gradient(900px 700px at 30% 30%,rgba(107,74,58,.5),transparent 70%),var(--bg)}
+.th-list{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+.th-list button{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:none;border-radius:12px;padding:10px 12px;text-align:left;font-size:16px}
+.th-list button[aria-pressed="true"]{border-color:var(--gold);background:var(--now)}
+.th-list i{width:24px;height:24px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.15)}
 *{box-sizing:border-box}
 html,body{min-height:100%}
 body{background:var(--bg);color:var(--cream);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -337,6 +354,17 @@ details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::after{content:"+";font-style:normal;font-family:var(--f-body);color:var(--gold);font-size:24px}
 details.fold[open]>summary::after{content:"−"}
 details.fold[open]>summary{margin-bottom:14px}
+/* Mes 5 piliers cette semaine (29 nov. 2026) */
+.pw-list{display:flex;flex-direction:column}
+.pw-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pw-row:first-child{border-top:0}
+.pw-row .check{flex:1;min-width:0;padding:4px 0;font-size:16px}
+.pw-row .check .lbl{overflow-wrap:anywhere}
+.pw-none{flex:1;min-width:0;padding:4px 0}
+.pw-side{display:flex;align-items:center;gap:2px;flex:none}
+.pw-pil{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 11px;font-family:var(--f-display);font-size:15px;color:var(--muted);white-space:nowrap}
+.pw-foot{padding-top:12px;border-top:1px solid var(--line)}
+@media (max-width:620px){.pw-pil{font-size:13px;padding:3px 9px}}
 /* Habit tracker */
 .tracker{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;overflow-x:auto}
 .tr-grid{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(7,minmax(34px,52px)) 46px;align-items:center;gap:8px 6px;min-width:560px}
@@ -463,6 +491,7 @@ details.fold[open]>summary{margin-bottom:14px}
     </nav>
     <div class="spine-foot">
       <button type="button" id="go-backup">Ma sauvegarde</button>
+      <button type="button" id="go-theme" aria-label="Changer les couleurs">Aa · Couleurs</button>
       <p id="sync">Gardé sur cette tablette.</p>
     </div>
   </aside>
@@ -548,9 +577,9 @@ details.fold[open]>summary{margin-bottom:14px}
         </div>
       </div>
       <div class="sec">
-        <h2 class="h-sec">Mes 5 piliers, jour après jour</h2>
-        <div class="tracker"><div class="tr-grid" id="tracker"></div></div>
-        <p class="small soft">Je coche chaque jour ce que j'ai fait pour ce pilier. Une case dorée a été cochée par ma to-do. L'action de la semaine se coche une seule fois.</p>
+        <div class="sec-head" style="flex-wrap:wrap;gap:10px"><h2 class="h-sec">Mes 5 piliers cette semaine</h2><span class="small soft" id="pw-count"></span></div>
+        <div class="tracker"><ul class="pw-list" id="tracker"></ul></div>
+        <p class="small soft">Une action par pilier pour la semaine : je la coche quand elle est faite. Mon suivi de chaque jour (épîtres) est dans Lève-toi.</p>
         <p class="extra" id="w-extra" hidden></p>
       </div>
 
@@ -926,17 +955,20 @@ function renderSemaine(){
   document.getElementById('week-kicker').textContent='Du lundi '+monday.getDate()+' '+MOIS[monday.getMonth()]+' au dimanche '+sunday.getDate()+' '+MOIS[sunday.getMonth()];
   document.getElementById('w-title').textContent=(w>=0&&w<8?'Semaine '+(w+1)+' sur 8':(trOff===0?'Cette semaine':'Semaine du '+monday.getDate()+' '+MC[monday.getMonth()]));
   var S=(w>=0&&w<8)?SEMAINES[w]:null;
-  var h=S?'<button class="add" data-act="sem-meta" data-w="'+w+'" style="justify-self:start">✎ La semaine</button>':'<span></span>';
-  for(var i=0;i<7;i++){var d=addDays(monday,i); h+='<div class="tr-h'+(key(d)===k?' is-now':'')+'">'+JOURS[d.getDay()].slice(0,3)+'<b>'+d.getDate()+'</b></div>'}
-  h+='<span class="tr-h">Total</span>';
+  var h='', done=0, tot=0;
   PILIERS.forEach(function(p){
-    var act=S&&S[p.id], aid='w'+(w+1)+'-'+p.id, aon=!!etat('arc')[aid], cnt=0;
-    h+='<div class="tr-name"><span style="display:flex;justify-content:space-between;align-items:center;gap:6px">'+esc(p.nom)+'<button class="more" data-act="pil-edit" data-p="'+p.id+'" aria-label="Modifier le pilier">✎</button></span>'+
-      (S?(act?'<span style="display:flex;align-items:flex-start;gap:4px"><button class="check" data-g="arc" data-id="'+aid+'" aria-pressed="'+aon+'">'+BOX+'<span class="lbl">'+esc(act)+'</span></button><button class="more" data-act="act-edit" data-w="'+w+'" data-p="'+p.id+'" aria-label="Modifier l\'action">✎</button></span>':'<button class="add" data-act="act-edit" data-w="'+w+'" data-p="'+p.id+'" style="margin-top:4px;font-size:12.5px;padding:4px 10px">+ Action de la semaine</button>'):'<small>'+esc(p.routine)+'</small>')+'</div>';
-    for(var j=0;j<7;j++){var dd=addDays(monday,j), st=pilOn(dd,p.id); if(st) cnt++;
-      h+='<button class="tr-cell'+(st==='auto'?' auto':'')+(key(dd)===k?' is-now':'')+'" data-act="pil" data-p="'+p.id+'" data-d="'+key(dd)+'" aria-pressed="'+(!!st)+'" aria-label="'+esc(p.nom)+', '+JOURS[dd.getDay()]+' '+dd.getDate()+'">'+CHECK+'</button>'}
-    h+='<span class="tr-score">'+cnt+'/7</span>';
+    var act=S&&S[p.id], aid='w'+(w+1)+'-'+p.id, aon=!!etat('arc')[aid];
+    var pil='<button class="pw-pil" data-act="pil-edit" data-p="'+p.id+'" aria-label="Modifier le pilier '+esc(p.nom)+'">'+esc(p.nom)+'</button>';
+    if(S&&act){ tot++; if(aon) done++;
+      h+='<li class="pw-row"><button class="check" data-g="arc" data-id="'+aid+'" aria-pressed="'+aon+'">'+BOX+'<span class="lbl">'+esc(act)+'</span></button><div class="pw-side">'+pil+'<button class="more" data-act="act-edit" data-w="'+w+'" data-p="'+p.id+'" aria-label="Modifier l\'action">✎</button></div></li>';
+    } else if(S){
+      h+='<li class="pw-row"><span class="pw-none"><button class="add" data-act="act-edit" data-w="'+w+'" data-p="'+p.id+'">+ Action de la semaine</button></span><div class="pw-side">'+pil+'</div></li>';
+    } else {
+      h+='<li class="pw-row"><span class="pw-none soft">'+esc(p.routine||'')+'</span><div class="pw-side">'+pil+'</div></li>';
+    }
   });
+  if(S) h+='<li class="pw-foot"><button class="add" data-act="sem-meta" data-w="'+w+'">✎ La semaine</button></li>';
+  document.getElementById('pw-count').textContent=tot?done+' sur '+tot+' faite'+(done>1?'s':''):'';
   document.getElementById('tracker').innerHTML=h;
   var ex=document.getElementById('w-extra'); ex.hidden=!(S&&S.extra); ex.textContent=S&&S.extra||'';
   renderPlan();
@@ -1042,7 +1074,21 @@ function openSheet(c){
   if(c.after) c.after();
   setTimeout(function(){var f=document.querySelector('#sh-in input[type=text],#sh-in textarea'); if(f&&!c.noFocus) f.focus()},60);
 }
-function closeSheet(){document.getElementById('sh').hidden=true; sh=null}
+function closeSheet(){if(sh&&sh.cancel&&!sh.done) sh.cancel(); document.getElementById('sh').hidden=true; sh=null}
+/* ---------- Couleurs (bouton Aa) ---------- */
+var THEMES=[['auto','Auto (selon l\'appareil)','linear-gradient(135deg,#130709 50%,#F5F0EB 50%)'],['dark','Noir rose','linear-gradient(135deg,#130709 52%,#EE9DBB 52%)'],['light','Clair','linear-gradient(135deg,#F5F0EB 52%,#B4466F 52%)'],['bordeaux','Bordeaux','linear-gradient(135deg,#2A0B12 52%,#F2A7C3 52%)'],['moka','Moka','linear-gradient(135deg,#1E140F 52%,#EAB68E 52%)']];
+function applyTheme(t){ if(!t||t==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',t) }
+function curTheme(){ try{return localStorage.getItem('vie:theme')||'auto'}catch(e){return 'auto'} }
+applyTheme(curTheme());
+function themeSheet(){
+  var pick=curTheme();
+  openSheet({title:'Mes couleurs',ok:'Choisir',noFocus:true,
+    body:'<p class="small soft">Mes données ne changent pas, seulement les couleurs de Ma vie.</p><div class="th-list">'+THEMES.map(function(t){return '<button type="button" data-th="'+t[0]+'" aria-pressed="'+(t[0]===pick)+'"><i style="background:'+t[2]+'"></i>'+t[1]+'</button>'}).join('')+'</div>',
+    after:function(){ document.querySelectorAll('#sh-in [data-th]').forEach(function(b){ b.addEventListener('click',function(){ pick=b.dataset.th; applyTheme(pick); document.querySelectorAll('#sh-in [data-th]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))}) }) }) },
+    save:function(){ try{localStorage.setItem('vie:theme',pick)}catch(e){} return true },
+    cancel:function(){ applyTheme(curTheme()) }
+  });
+}
 function val(id){var el=document.getElementById(id); return el?el.value.trim():''}
 function shMsg(t){document.getElementById('sh-msg').textContent=t}
 function sel(id,opts,cur){return '<select id="'+id+'">'+opts.map(function(o){return '<option value="'+esc(String(o[0]))+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>'}
@@ -1175,6 +1221,7 @@ function show(id){
 /* ---------- Événements ---------- */
 document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('.tab'); if(b) show(b.id.slice(2))});
 document.getElementById('go-backup').addEventListener('click',function(){show('backup')});
+document.getElementById('go-theme').addEventListener('click',themeSheet);
 document.getElementById('go-backup2').addEventListener('click',function(){show('backup')});
 document.getElementById('seg').addEventListener('click',function(e){var b=e.target.closest('button[data-r]'); if(b){routineSel=b.dataset.r; renderJour()}});
 document.getElementById('w-prev').addEventListener('click',function(){trOff--; renderSemaine()});
@@ -1225,7 +1272,7 @@ document.addEventListener('click',function(e){
   if(a==='sh-no') return closeSheet();
   if(a==='sh-pil'){sh.pil=b.dataset.p; document.querySelectorAll('#sh-pil .chip').forEach(function(c){c.setAttribute('aria-pressed',c===b?'true':'false')}); return}
   if(a==='go-backup'){show('backup');return}
-  if(a==='sh-ok'){if(sh&&sh.save()===true){closeSheet(); rerender()} return}
+  if(a==='sh-ok'){if(sh&&sh.save()===true){sh.done=true; closeSheet(); rerender()} return}
   if(a==='sh-del'){if(!shDel){shDel=true; b.textContent='Touche encore pour supprimer'; return} sh.remove(); closeSheet(); rerender(); return}
 });
 
